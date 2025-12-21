@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SoulMatch</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+<div class="container">
+  <h2>Welcome, {{ request.user.username }}!</h2>
+
+  <div class="top-links">
+    <a href="/profile/edit/">✏️ Edit profile</a>
+    <a href="/logout/">🔓 Logout</a>
+  </div>
+
+  <div class="actions">
+    <button id="btnView">👁️ View profile</button>
+    <button id="btnNext" style="display:none;">➡️ Next</button>
+    <button id="btnLike" style="display:none;">❤️ Like</button>
+    <button id="btnLiked" class="secondary">📋 Liked users</button>
+  </div>
+
+  <pre id="out"></pre>
+</div>
+
+  <script>
+    // --- helpers ---
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    const out = document.getElementById('out');
+    const btnView = document.getElementById('btnView');
+    const btnNext = document.getElementById('btnNext');
+    const btnLike = document.getElementById('btnLike');
+    const btnLiked = document.getElementById('btnLiked');
+
+    let currentProfile = null;
+
+    function show(text) {
+      out.textContent = text;
+    }
+
+    async function viewProfile() {
+      try {
+        const r = await fetch('/api/profiles');
+        const data = await r.json();
+
+        if (!r.ok) {
+          show('Error: ' + JSON.stringify(data));
+          return;
+        }
+
+        // якщо сервер повернув "No profiles"
+        if (data.message) {
+          currentProfile = null;
+          btnNext.style.display = 'none';
+          btnLike.style.display = 'none';
+          show(data.message);
+          return;
+        }
+
+        currentProfile = data;
+
+        show(
+          `Username: ${data.username}\n` +
+          `Age: ${data.age ?? ''}\n` +
+          `Location: ${data.location ?? ''}\n` +
+          `Bio: ${data.bio ?? ''}\n`
+        );
+
+        btnNext.style.display = 'inline';
+        btnLike.style.display = 'inline';
+      } catch (e) {
+        console.error(e);
+        show('JS error while loading profile. Check console (F12).');
+      }
+    }
+
+    async function likeProfile() {
+      if (!currentProfile) {
+        show('No profile loaded.');
+        return;
+      }
+
+      try {
+        const r = await fetch('/api/swipe', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+          },
+          body: JSON.stringify({
+            to_user: currentProfile.id,
+            liked: true
+          })
+        });
+
+        const data = await r.json().catch(() => ({}));
+
+        if (!r.ok) {
+          show('Like error: ' + JSON.stringify(data));
+          return;
+        }
+
+        show('❤️ Liked ' + currentProfile.username);
+        await viewProfile(); // одразу наступний профіль
+      } catch (e) {
+        console.error(e);
+        show('JS error while liking. Check console (F12).');
+      }
+    }
+
+    async function showLiked() {
+      try {
+        const r = await fetch('/api/liked');
+        const list = await r.json();
+
+        if (!r.ok) {
+          show('Error: ' + JSON.stringify(list));
+          return;
+        }
+
+        if (!Array.isArray(list) || list.length === 0) {
+          show('No liked users yet.');
+          return;
+        }
+
+        show('❤️ Liked users:\n' + list.map(u => '- ' + u.username).join('\n'));
+      } catch (e) {
+        console.error(e);
+        show('JS error while loading liked users. Check console (F12).');
+      }
+    }
+
+    // прив’язуємо кнопки
+    btnView.addEventListener('click', viewProfile);
+    btnNext.addEventListener('click', viewProfile);
+    btnLike.addEventListener('click', likeProfile);
+    btnLiked.addEventListener('click', showLiked);
+  </script>
+</body>
+</html>

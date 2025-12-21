@@ -1,0 +1,13 @@
+<h2>Edit profile</h2>
+
+<form method="post">
+  {% csrf_token %}
+  Age: <input name="age" value="{{ profile.age }}"><br>
+  Location: <input name="location" value="{{ profile.location }}"><br>
+  Bio:<br>
+  <textarea name="bio">{{ profile.bio }}</textarea><br><br>
+
+  <button type="submit">Save</button>
+</form>
+
+<p><a href="/">⬅️ Back to home</a></p>

@@ -51,6 +51,30 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/minute',     # для неавторизованих
+        'user': '500/minute',     # для авторизованих
+        'login': '10/minute',
+        'register': '5/minute',
+        'swipe': '200/minute',
+        'profiles': '300/minute',
+        'message': '100/minute',
+    }
+}
+
+
+REST_FRAMEWORK['DEFAULT_THROTTLE_RATES']['anon'] = '5/minute'
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/login/'
+
+
 ROOT_URLCONF = 'soulmatch_project.urls'
 
 TEMPLATES = [

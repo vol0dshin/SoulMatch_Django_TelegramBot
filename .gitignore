@@ -3,55 +3,30 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-*.so
-*.egg
-*.egg-info/
-dist/
-build/
 
-# Віртуальне середовище
+# Virtual environment
 venv/
 .env/
-.venv/
+.env.*
 
 # Django
 *.log
-*.pot
-*.pyc
 db.sqlite3
-db.sqlite3-journal
 media/
 staticfiles/
 
-# Мігруючі файли (згенеровані, але можна тримати, якщо потрібно)
-# Якщо не хочеш зберігати тимчасові, можеш закоментувати
-# migrations/__pycache__/
-# */migrations/
+# Migrations cache
+*/migrations/__pycache__/
 
-# IDE / редактори
-.vscode/
-.idea/
-*.swp
-*.swo
-*.bak
-
-# Системні файли
+# OS / IDE
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
 
-# Ключі та конфіденційні дані
-.env
-*.env
-secrets.json
+# Tests / coverage
+.coverage
+htmlcov/
 
-# PyInstaller
-*.spec
-
-# Тестові результати
-coverage/
-.tox/
-pytest_cache/
-
-# Docker (якщо колись використовуватимеш)
-docker-compose.override.yml
-*.pid
+# Node (якщо раптом буде)
+node_modules/
